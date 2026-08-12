@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from data import load_dataset, partition_iid, partition_non_iid
 from fl_core import ClientData, federated_train, evaluate, per_client_loss
 from commitment import CommitmentLedger, hash_update
-from unlearn import recalibrate_model, generate_unlearning_certificate
+from unlearn import calibrated_recalibrate_model, generate_unlearning_certificate
 from verify import verify_certificate
 
 app = FastAPI(title="VeriFed API")
@@ -105,7 +105,7 @@ def unlearn(run_id: str, req: UnlearnRequest):
     target_data = next(c for c in run["clients"] if c.client_id == target)
     loss_before = per_client_loss(run["model"], target_data.X, target_data.y)
 
-    unlearned_model = recalibrate_model(history, target, run["n_rounds"])
+    unlearned_model = calibrated_recalibrate_model(run["clients"], history, target, run["n_rounds"])
     acc_after = evaluate(unlearned_model, run["X_test"], run["y_test"])
     loss_after = per_client_loss(unlearned_model, target_data.X, target_data.y)
 
