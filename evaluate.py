@@ -17,7 +17,7 @@ import torch
 from data import load_dataset, partition_iid, partition_non_iid
 from fl_core import ClientData, federated_train, evaluate, per_client_loss
 from commitment import CommitmentLedger, hash_update
-from unlearn import recalibrate_model, generate_unlearning_certificate
+from unlearn import naive_recalibrate_model, generate_unlearning_certificate
 from verify import verify_certificate
 
 
@@ -82,7 +82,7 @@ def run(non_iid: bool = False, tamper_test: bool = True):
 
     # --- 4. Calibration-based unlearning (cheap, reuses stored history) ---
     t0 = time.time()
-    unlearned_model = recalibrate_model(history, TARGET_CLIENT, N_ROUNDS)
+    unlearned_model = naive_recalibrate_model(history, TARGET_CLIENT, N_ROUNDS)
     unlearn_time = time.time() - t0
     acc_after = evaluate(unlearned_model, X_test, y_test)
     loss_after = per_client_loss(unlearned_model, target_client_data.X, target_client_data.y)
